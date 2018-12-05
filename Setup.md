@@ -73,10 +73,12 @@ On one machine, which will act as the Kubernetes master, run
 kubeadm init
 ```
 
-After completion run (as root user):
+After completion run:
 
 ```bash
-export KUBECONFIG=/etc/kubernetes/admin.conf
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
 ## Installing a pod network add-on
