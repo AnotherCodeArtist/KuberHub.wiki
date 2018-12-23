@@ -3,7 +3,7 @@
 Apply the file from <https://github.com/AnotherCodeArtist/KuberHub/blob/master/Dashboard/> to deploy the Dashboard:
 
 ```bash
-kubectl apply -f kubernetes-dashboard.yaml
+kubectl apply -f kubernetes-dashboard.yml
 ```
 
 ## API Server
@@ -44,6 +44,8 @@ kubectl -n kube-system describe secret $(kubectl -n kube-system get secret | gre
 Now the Dashboard is accessible via <https://<master-nodeIP>/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/>
 
 ## NodePort
+
+<https://github.com/kubernetes/dashboard/wiki/Accessing-Dashboard---1.7.X-and-above>
 
 To access the Dashboard via NodePort we need to edit the __kubernetes-dashboard__ service.
 
