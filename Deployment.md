@@ -63,7 +63,7 @@ kubectl apply -f nbgrader-claim.yml
 
 On our nbgrader share we have two subfolders called __ima__ and __dat__ for different disciplines. These folders contain a __nbgrader_config.py__. See <https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/ima/nbgrader_config.py> and <https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/dat/nbgrader_config.py>.
 
-Every user needs to have this file. Therefore, we have a script called __post_start.sh__: <https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/post_start.sh>
+Every user needs to have this file. Therefore, we have a script called [post_start.sh](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/post_start.sh)
 
 This script copies, according the discipline, the rigth nbgrader_config.py to the users pod.
 
