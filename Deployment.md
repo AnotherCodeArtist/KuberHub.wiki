@@ -2,6 +2,8 @@
 
 ## NFS
 
+Sources:
+
 <https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/>
 <https://github.com/kubernetes-incubator/external-storage/tree/master/nfs-client>
 <https://kubernetes.io/docs/tasks/administer-cluster/change-default-storage-class/>
@@ -24,7 +26,7 @@ We need two shares: __/home/kuberhub/nfs/users__ and __/home/kuberhub/nfs/nbgrad
 
 The user share will be used to persist the different users data and the nbgrader share will be used to distribute course and assignment files created with the nbgrader.
 
-The __/etc/exports__ file must be adopted to contain the exported paths: See <https://github.com/AnotherCodeArtist/KuberHub/blob/master/etc/exports>.
+The [/etc/exports](https://github.com/AnotherCodeArtist/KuberHub/blob/master/etc/exports) file must be adopted to contain the exported paths:
 
 ### Storage Class
 
@@ -46,7 +48,7 @@ helm install stable/nfs-client-provisioner --set nfs.server=10.15.198.235 --set 
 
 ### User PV
 
-No we need a Persistent Volume for the different users and mount it into the exported user path. To create this, the file <https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs-pv.yml> is used:
+No we need a Persistent Volume for the different users and mount it into the exported user path. To create this, the file [nfs-pv.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs-pv.yml) is used:
 
 ```bash
 kubectl apply -f nfs-pv.yml
@@ -54,14 +56,14 @@ kubectl apply -f nfs-pv.yml
 
 ## Nbgrader
 
-For the nbgrader to work appropriate, we need a nbgrader share. Therefore, we use a PV and PVC as in: <https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-pv.yml> and <https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-claim.yml>
+For the nbgrader to work appropriate, we need a nbgrader share. Therefore, we use a [PV](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-pv.yml) and [PVC](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-claim.yml): 
 
 ```bash
 kubectl apply -f nbgrader-pv.yml
 kubectl apply -f nbgrader-claim.yml
 ```
 
-On our nbgrader share we have two subfolders called __ima__ and __dat__ for different disciplines. These folders contain a __nbgrader_config.py__. See <https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/ima/nbgrader_config.py> and <https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/dat/nbgrader_config.py>.
+On our nbgrader share we have two subfolders called __ima__ and __dat__ for different disciplines. These folders contain a __nbgrader_config.py__. See [ima nbgrader_config.py](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/ima/nbgrader_config.py) and [dat nbgrader_config.py](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/dat/nbgrader_config.py).
 
 Every user needs to have this file. Therefore, we have a script called [post_start.sh](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/post_start.sh)
 
