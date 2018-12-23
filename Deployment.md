@@ -51,7 +51,9 @@ helm install stable/nfs-client-provisioner --set nfs.server=10.15.198.235 --set 
 
 ### JupyterHub Database PV
 
-Now we need a Persistent Volume which is mounted by JupyterHub to persist the database of the hub. To create this, the file [nfs-pv.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs-pv.yml) is used:
+Now we need a Persistent Volume which is mounted by JupyterHub to persist the database of the hub. The PVC is created by the hub, so there is no need to take care of it. 
+
+To create the PV, the file [nfs-pv.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs-pv.yml) is used:
 
 ```bash
 kubectl apply -f nfs-pv.yml
