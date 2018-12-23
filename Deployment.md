@@ -30,7 +30,9 @@ The [/etc/exports](https://github.com/AnotherCodeArtist/KuberHub/blob/master/etc
 
 ### Storage Class
 
-To use the __DefaultStorageClass__, it must be enabled in __/etc/kubernetes/manifests/kube-apiserver.yml__:
+When a single user notebook is started, JupyterHub automatically creates a PVC for the user if it does not exist yet. However, it does __not__ create a Persistent Volume. Therefore, we create a storage class which automatically creates a PV if needed.
+
+At first, the __DefaultStorageClass__ must be enabled in __/etc/kubernetes/manifests/kube-apiserver.yml__:
 
 ```bash
 spec:
@@ -40,15 +42,16 @@ spec:
     - --enable-admission-plugins=NodeRestriction,DefaultStorageClass # add 'DefaultStorageClass' if not present
 ```
 
-The NFS-Client Provisioner is installed on the master node:
+The __NFS-Client Provisioner__ takes some information (IP-address of the NFS server and the NFS path) and creates a storage class.
+It is installed on the master node using Helm:
 
 ```bash
 helm install stable/nfs-client-provisioner --set nfs.server=10.15.198.235 --set nfs.path=/home/kuberhub/nfs/users --set storageClass.defaultClass=true
 ```
 
-### User PV
+### JupyterHub Database PV
 
-No we need a Persistent Volume for the different users and mount it into the exported user path. To create this, the file [nfs-pv.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs-pv.yml) is used:
+Now we need a Persistent Volume which is mounted by JupyterHub to persist the database of the hub. To create this, the file [nfs-pv.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs-pv.yml) is used:
 
 ```bash
 kubectl apply -f nfs-pv.yml
@@ -56,7 +59,7 @@ kubectl apply -f nfs-pv.yml
 
 ## Nbgrader
 
-For the nbgrader to work appropriate, we need a nbgrader share. Therefore, we use a [PV](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-pv.yml) and [PVC](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-claim.yml): 
+For the nbgrader to work appropriately, we need a nbgrader share. Therefore, we use a [PV](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-pv.yml) and [PVC](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-claim.yml): 
 
 ```bash
 kubectl apply -f nbgrader-pv.yml
@@ -67,7 +70,7 @@ On our nbgrader share we have two subfolders called __ima__ and __dat__ for diff
 
 Every user needs to have this file. Therefore, we have a script called [post_start.sh](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/post_start.sh)
 
-This script copies, according the discipline, the rigth nbgrader_config.py to the users pod.
+This script copies, according to the discipline, the right nbgrader_config.py to the users pod.
 
 ## JupyterHub
 
