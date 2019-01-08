@@ -32,7 +32,7 @@ The [/etc/exports](https://github.com/AnotherCodeArtist/KuberHub/blob/master/etc
 
 When a single user notebook is started, JupyterHub automatically creates a PVC for the user if it does not exist yet. However, it does __not__ create a Persistent Volume. Therefore, we create a storage class which automatically creates a PV if needed.
 
-At first, the __DefaultStorageClass__ must be enabled in __/etc/kubernetes/manifests/kube-apiserver.yml__:
+At first, the __DefaultStorageClass__ must be enabled in __/etc/kubernetes/manifests/kube-apiserver.yaml__:
 
 ```bash
 spec:
