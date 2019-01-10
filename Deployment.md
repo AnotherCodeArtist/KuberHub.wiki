@@ -23,6 +23,15 @@ apt-get install nfs-common
 ### Shares
 
 We need two shares: __/home/kuberhub/nfs/users__ and __/home/kuberhub/nfs/nbgrader__.
+After creating the folders, their permissions must be set. 
+
+Additionally, the ownership of the nbgrader folder must be set to the id of the user and group that manages the assignments. In this case the user _teacher_ and the group _teachers_ are used. This is necesarry for nbgrader to work properly.
+```bash
+chmod -R 777 users
+chmod -R 777 nbgrader
+
+chown -R teacher:teachers nbgrader
+``` 
 
 The user share will be used to persist the different users data and the nbgrader share will be used to distribute course and assignment files created with the nbgrader.
 
@@ -38,8 +47,29 @@ To create the PV, the file [nfs-pv.yml](https://github.com/AnotherCodeArtist/Kub
 kubectl apply -f nfs-pv.yml
 ```
 ## Setting up Helm & JupyterHub
-_TODO: sources_
+Sources:
+
+https://zero-to-jupyterhub.readthedocs.io/en/latest/setup-helm.html
+https://zero-to-jupyterhub.readthedocs.io/en/latest/setup-jupyterhub.html
+
 ### Helm
+This guide uses Helm to deploy JupyterHub. To be able to use Helm, it must be installed at first:
+```bash
+curl https://raw.githubusercontent.com/kubernetes/helm/master/scripts/get | bash
+```
+Afterwards, a Service Account must be created:
+```bash
+kubectl --namespace kube-system create serviceaccount tiller # creating the Service Account
+
+kubectl create clusterrolebinding tiller --clusterrole cluster-admin --serviceaccount=kube-system:tiller # give Service Account permission to manage the cluster
+ 
+helm init --service-account tiller --wait # initialize
+```
+Eventually, Helm must be secured:
+```bash
+kubectl patch deployment tiller-deploy --namespace=kube-system --type=json --patch='[{"op": "add", "path": "/spec/template/spec/containers/0/command", "value": ["/tiller", "--listen=localhost:44134"]}]'
+```
+
 ### JupyterHub
 Helm uses a file called [config.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/config.yml) that is used to configure the JupyterHub deployment to ones needs. This file must be present on the master node.
 
@@ -108,3 +138,5 @@ On our nbgrader share we have two subfolders called __ima__ and __dat__ for diff
 Every user needs to have this file. Therefore, we have a script called [post_start.sh](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/post_start.sh)
 
 This script copies, according to the discipline, the right nbgrader_config.py to the users pod.
+
+After completing the steps above, the setup of JupyterHub is completed and it should be possible to login with LDAP and start a singleuser server.
