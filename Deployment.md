@@ -26,7 +26,51 @@ We need two shares: __/home/kuberhub/nfs/users__ and __/home/kuberhub/nfs/nbgrad
 
 The user share will be used to persist the different users data and the nbgrader share will be used to distribute course and assignment files created with the nbgrader.
 
-The [/etc/exports](https://github.com/AnotherCodeArtist/KuberHub/blob/master/etc/exports) file must be adopted to contain the exported paths:
+The [/etc/exports](https://github.com/AnotherCodeArtist/KuberHub/blob/master/etc/exports) file must be adopted to contain the exported paths. After adapting the file, the command `exportfs -ra` must be executed.
+
+### JupyterHub Database PV
+
+Now we need a Persistent Volume which is mounted by JupyterHub to persist the database of the hub. The PVC is created by the hub, so there is no need to take care of it. 
+
+To create the PV, the file [nfs-pv.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs-pv.yml) is used:
+
+```bash
+kubectl apply -f nfs-pv.yml
+```
+## Setting up Helm & JupyterHub
+_TODO: sources_
+### Helm
+### JupyterHub
+Helm uses a file called [config.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/config.yml) that is used to configure the JupyterHub deployment to ones needs. This file must be present on the master node.
+
+At first, a security token must be generated:
+```bash
+openssl rand -hex 32
+```
+This token must be inserted into the `config.yml`:
+```bash
+proxy:
+  secretToken: "xxxxxxxx" # generated token
+```
+
+Afterwards, the repository of the Helm chart must be added to Helm:
+```bash
+helm repo add jupyterhub https://jupyterhub.github.io/helm-chart/
+helm repo update
+```
+Afterwards, the chart must be installed:
+```bash
+RELEASE=jhub
+NAMESPACE=jhub
+
+helm upgrade --install $RELEASE jupyterhub/jupyterhub \
+  --namespace $NAMESPACE  \
+  --version 0.7.0 \
+  --values config.yml
+```
+To upgrade the deployment if the configuration is changed, the same command is applied.
+
+After completing these steps, JupyterHub should be up and running. However, logging in is __not__ possible yet due to the lack of a Storage Class and a PV & PVC for the nbgrader.
 
 ### Storage Class
 
@@ -49,16 +93,6 @@ It is installed on the master node using Helm:
 helm install stable/nfs-client-provisioner --set nfs.server=10.15.198.235 --set nfs.path=/home/kuberhub/nfs/users --set storageClass.defaultClass=true
 ```
 
-### JupyterHub Database PV
-
-Now we need a Persistent Volume which is mounted by JupyterHub to persist the database of the hub. The PVC is created by the hub, so there is no need to take care of it. 
-
-To create the PV, the file [nfs-pv.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs-pv.yml) is used:
-
-```bash
-kubectl apply -f nfs-pv.yml
-```
-
 ## Nbgrader
 
 For the nbgrader to work appropriately, we need a nbgrader share. Therefore, we use a [PV](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-pv.yml) and [PVC](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nbgrader-claim.yml): 
@@ -67,17 +101,10 @@ For the nbgrader to work appropriately, we need a nbgrader share. Therefore, we 
 kubectl apply -f nbgrader-pv.yml
 kubectl apply -f nbgrader-claim.yml
 ```
+It is important that PV and PVC for the nbgrader are created __in__ the namespace containing the JupyterHub deployment.
 
 On our nbgrader share we have two subfolders called __ima__ and __dat__ for different disciplines. These folders contain a __nbgrader_config.py__. See [ima nbgrader_config.py](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/ima/nbgrader_config.py) and [dat nbgrader_config.py](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/dat/nbgrader_config.py).
 
 Every user needs to have this file. Therefore, we have a script called [post_start.sh](https://github.com/AnotherCodeArtist/KuberHub/blob/master/nfs/nbgrader/post_start.sh)
 
 This script copies, according to the discipline, the right nbgrader_config.py to the users pod.
-
-## JupyterHub
-
-Now, we are ready to deploy JupyterHub.
-
-```bash
-kubectl apply -f config.yml
-```
