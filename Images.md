@@ -24,14 +24,15 @@ The script includes the creation of users and groups for both teachers and stude
 if [[ ! -z "$TEACHER_GID" ]] ; then # if the environment variable 'TEACHER_GID' exists, the user and group for the teacher are created
     echo "Creating group teachers with ID $TEACHER_GID"
     groupadd -g $TEACHER_GID teachers
+
     echo "Creating user $JUPYTERHUB_USER"
     adduser --uid $NB_UID --no-create-home --disabled-password --gecos "" --gid $TEACHER_GID $JUPYTERHUB_USER
-adduser --uid $NB_UID --no-create-home --disabled-password --gecos "" --gid $TEACHER_GID $JUPYTERHUB_USER
 else  # otherwise the user and group for the student are created
     echo "Creating group students with ID $NB_GID"
-	groupadd -g $NB_GID students
-	echo "Creating user $JUPYTERHUB_USER"
-	adduser --uid $NB_UID --no-create-home --disabled-password --gecos "" --gid $NB_GID $JUPYTERHUB_USER
+    groupadd -g $NB_GID students
+
+    echo "Creating user $JUPYTERHUB_USER"
+    adduser --uid $NB_UID --no-create-home --disabled-password --gecos "" --gid $NB_GID $JUPYTERHUB_USER
 fi
 ```
 The `NB_UID`, `TEACHER_GID` and `NB_GID` are passed in the [config.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/config.yml#L42-L54) when a notebook is started. Depending on whether it's a teacher or student notebook, the corresponding environment variable is set.
