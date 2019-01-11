@@ -37,7 +37,7 @@ fi
 ```
 The `NB_UID`, `TEACHER_GID` and `NB_GID` are passed in the [config.yml](https://github.com/AnotherCodeArtist/KuberHub/blob/master/config.yml#L42-L54) when a notebook is started. Depending on whether it's a teacher or student notebook, the corresponding environment variable is set.
 
-For our purposes we use __200:2000__ (userID:groupID) for the teacher and __201_2001__ for the students.
+For our purposes we use __200:2000__ (userID:groupID) for the teacher and __201:2001__ for the students.
 
 ## Student Notebook
 The following image is used for the student notebook: [Student Notebook without Nbgrader](https://hub.docker.com/r/fhjima/studentnotebook).
