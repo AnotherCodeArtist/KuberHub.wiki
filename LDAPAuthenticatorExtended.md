@@ -5,7 +5,7 @@ The _OUs_ are present in the `bind_dn_template` and the bind template of the cur
 
 This is done as follows:
 ```python
-# If the user is authenticated username is returned
+# If the user is authenticated, the username is returned
 # Before returning the username, the environment variable is set
 os.environ[username] = userdn
 return username
