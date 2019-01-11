@@ -25,7 +25,8 @@ if [[ ! -z "$TEACHER_GID" ]] ; then # if the environment variable 'TEACHER_GID' 
     echo "Creating group teachers with ID $TEACHER_GID"
     groupadd -g $TEACHER_GID teachers
     echo "Creating user $JUPYTERHUB_USER"
-	adduser --uid $NB_UID --no-create-home --disabled-password --gecos "" --gid $TEACHER_GID $JUPYTERHUB_USER
+    adduser --uid $NB_UID --no-create-home --disabled-password --gecos "" --gid $TEACHER_GID $JUPYTERHUB_USER
+adduser --uid $NB_UID --no-create-home --disabled-password --gecos "" --gid $TEACHER_GID $JUPYTERHUB_USER
 else  # otherwise the user and group for the student are created
     echo "Creating group students with ID $NB_GID"
 	groupadd -g $NB_GID students
