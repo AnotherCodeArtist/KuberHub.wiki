@@ -1,5 +1,5 @@
 # LDAP Authenticator
-This deployment uses the LDAP Authenticator to authenticate users through our universities LDAP. Due to the need to access the _OUs_ the user belongs to, we needed to modify the `ldapauthenticator.py` and replace the default one with it.
+This deployment uses the LDAP Authenticator to authenticate users through our university's LDAP. Due to the need to access the _OUs_ the user belongs to, we needed to modify the `ldapauthenticator.py` and replace the default one with it.
 
 The _OUs_ are present in the `bind_dn_template` and the bind template of the current user is saved in the `userdn` variable. To be able to access `userdn` in the `config.yml` we save it in an environment variable with the name of the current user.
 
