@@ -59,6 +59,11 @@ swapoff -a
 ```
 
 and all swap entries must be removed from __/etc/fstab__.
+
+```bash
+sudo systemctl mask dev-sdXX.swap
+```
+
 Reboot the machines:
 
 ```bash
@@ -110,4 +115,3 @@ Verify, that the nodes have joined the cluster:
 ```bash
 kubectl get nodes
 ```
-
